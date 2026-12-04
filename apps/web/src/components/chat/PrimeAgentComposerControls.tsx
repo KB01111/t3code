@@ -54,7 +54,7 @@ export function PrimeAgentComposerControls(props: {
         render={
           <ComposerControl
             size={props.size}
-            aria-label={gt("Prime Agent controls")}
+            aria-label={gt`Prime Agent controls`}
             data-prime-agent-controls="true"
           />
         }
@@ -77,7 +77,7 @@ export function PrimeAgentComposerControls(props: {
               <T>Prime Agent commands</T>
             </span>
             <Badge variant={props.isCloudSandbox ? "secondary" : "outline"} size="sm">
-              {props.isCloudSandbox ? gt("Cloud sandbox") : gt("Local host")}
+              {props.isCloudSandbox ? gt`Cloud sandbox` : gt`Local host`}
             </Badge>
           </div>
 
@@ -112,7 +112,7 @@ export function PrimeAgentComposerControls(props: {
                   value={maxTurns}
                   onChange={(event) => setMaxTurns(event.target.value)}
                   placeholder="25"
-                  aria-label={gt("Autonomous max turns")}
+                  aria-label={gt`Autonomous max turns`}
                 />
               </label>
               <label className="grid gap-1 text-xs text-muted-foreground">
@@ -125,7 +125,7 @@ export function PrimeAgentComposerControls(props: {
                   value={maxTokens}
                   onChange={(event) => setMaxTokens(event.target.value)}
                   placeholder="200000"
-                  aria-label={gt("Autonomous max tokens")}
+                  aria-label={gt`Autonomous max tokens`}
                 />
               </label>
             </div>

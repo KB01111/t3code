@@ -175,8 +175,8 @@ export function CloudSandboxesSection({
       forgetPairingUrl(sandbox.id);
       toastManager.add({
         type: "success",
-        title: gt("Cloud sandbox connected"),
-        description: gt("{name} joined your KBCode environments.", { name: sandbox.name }),
+        title: gt`Cloud sandbox connected`,
+        description: gt`${{ name: sandbox.name }} joined your KBCode environments.`,
       });
       return true;
     }
@@ -184,13 +184,13 @@ export function CloudSandboxesSection({
     if (!isAtomCommandInterrupted(result)) {
       const message = formatCommandFailure(
         squashAtomCommandFailure(result),
-        gt("Could not connect to the cloud sandbox yet."),
+        gt`Could not connect to the cloud sandbox yet.`,
       );
       rememberPairingUrl(sandbox.id, pairingUrl);
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Sandbox ready: connect manually"),
+          title: gt`Sandbox ready: connect manually`,
           description: message,
         }),
       );
@@ -205,7 +205,7 @@ export function CloudSandboxesSection({
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      failureToast(result, gt("Could not wake sandbox"), gt("Failed to wake cloud sandbox."));
+      failureToast(result, gt`Could not wake sandbox`, gt`Failed to wake cloud sandbox.`);
       return;
     }
 
@@ -222,8 +222,8 @@ export function CloudSandboxesSection({
 
     toastManager.add({
       type: "success",
-      title: gt("Sandbox awake"),
-      description: gt("{name} is ready.", { name: resumed.name }),
+      title: gt`Sandbox awake`,
+      description: gt`${{ name: resumed.name }} is ready.`,
     });
   };
 
@@ -234,18 +234,14 @@ export function CloudSandboxesSection({
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      failureToast(
-        result,
-        gt("Could not snapshot sandbox"),
-        gt("Failed to capture sandbox snapshot."),
-      );
+      failureToast(result, gt`Could not snapshot sandbox`, gt`Failed to capture sandbox snapshot.`);
       return;
     }
 
     toastManager.add({
       type: "success",
-      title: gt("Snapshot saved"),
-      description: gt("Saved snapshot {snapshotId}.", { snapshotId: result.value.snapshotId }),
+      title: gt`Snapshot saved`,
+      description: gt`Saved snapshot ${{ snapshotId: result.value.snapshotId }}.`,
     });
   };
 
@@ -256,26 +252,22 @@ export function CloudSandboxesSection({
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      failureToast(result, gt("Could not sleep sandbox"), gt("Failed to put sandbox to sleep."));
+      failureToast(result, gt`Could not sleep sandbox`, gt`Failed to put sandbox to sleep.`);
       return;
     }
 
     toastManager.add({
       type: "success",
-      title: gt("Sandbox sleeping"),
-      description: gt("{name} has been paused to preserve free-tier credits.", {
-        name: sandbox.name,
-      }),
+      title: gt`Sandbox sleeping`,
+      description: gt`${{ name: sandbox.name }} has been paused to preserve free-tier credits.`,
     });
   };
 
   const handleDestroy = async (sandbox: CloudSandboxRecord) => {
     if (!canDestroy) return;
     const confirmed = await requestConfirmDialog(
-      gt(
-        "Destroy cloud sandbox {name}?\nUnsaved files outside a saved snapshot will be permanently deleted.",
-        { name: sandbox.name },
-      ),
+      gt`Destroy cloud sandbox ${{ name: sandbox.name }}?
+Unsaved files outside a saved snapshot will be permanently deleted.`,
       { variant: "destructive" },
     );
     if (confirmed !== true) return;
@@ -285,23 +277,23 @@ export function CloudSandboxesSection({
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      failureToast(result, gt("Could not destroy sandbox"), gt("Failed to destroy cloud sandbox."));
+      failureToast(result, gt`Could not destroy sandbox`, gt`Failed to destroy cloud sandbox.`);
       return;
     }
 
     forgetPairingUrl(sandbox.id);
     toastManager.add({
       type: "success",
-      title: gt("Sandbox destroyed"),
-      description: gt("{name} was permanently removed.", { name: sandbox.name }),
+      title: gt`Sandbox destroyed`,
+      description: gt`${{ name: sandbox.name }} was permanently removed.`,
     });
   };
 
   const sortedSandboxes = sortCloudSandboxes(state.sandboxes);
   const sectionTitle =
     environmentLabel === null
-      ? gt("Cloud Sandboxes")
-      : gt("Cloud Sandboxes · {environment}", { environment: environmentLabel });
+      ? gt`Cloud Sandboxes`
+      : gt`Cloud Sandboxes · ${{ environment: environmentLabel }}`;
 
   return (
     <>
@@ -319,15 +311,13 @@ export function CloudSandboxesSection({
         }
       >
         {error ? (
-          <SettingsRow title={gt("Could not load cloud sandboxes")} description={error} />
+          <SettingsRow title={gt`Could not load cloud sandboxes`} description={error} />
         ) : !loaded ? (
-          <SettingsRow title={gt("Loading cloud sandboxes…")} role="status" />
+          <SettingsRow title={gt`Loading cloud sandboxes…`} role="status" />
         ) : sortedSandboxes.length === 0 ? (
           <SettingsRow
-            title={gt("No cloud sandboxes yet")}
-            description={gt(
-              "Launch an isolated cloud VM on CodeSandbox, Upstash Box, or Vercel Sandbox with automatic idle hibernation.",
-            )}
+            title={gt`No cloud sandboxes yet`}
+            description={gt`Launch an isolated cloud VM on CodeSandbox, Upstash Box, or Vercel Sandbox with automatic idle hibernation.`}
             control={
               canSpawn ? (
                 <Button type="button" size="sm" onClick={() => setDialogOpen(true)}>
@@ -373,7 +363,7 @@ export function CloudSandboxesSection({
                 ok: false as const,
                 error: formatCommandFailure(
                   squashAtomCommandFailure(result),
-                  gt("Failed to launch cloud sandbox."),
+                  gt`Failed to launch cloud sandbox.`,
                 ),
               };
             }
@@ -385,8 +375,8 @@ export function CloudSandboxesSection({
             } else {
               toastManager.add({
                 type: "success",
-                title: gt("Cloud sandbox launched"),
-                description: gt("{name} is ready.", { name: sandbox.name }),
+                title: gt`Cloud sandbox launched`,
+                description: gt`${{ name: sandbox.name }} is ready.`,
               });
             }
             return { ok: true as const };
@@ -476,7 +466,7 @@ function SandboxDetails({
             {runtime}
           </span>
         ) : null}
-        <span>{gt("{minutes}m idle timeout", { minutes: sandbox.idleTimeoutMinutes })}</span>
+        <span>{gt`${{ minutes: sandbox.idleTimeoutMinutes }}m idle timeout`}</span>
         {harnessLabel ? <span>{harnessLabel}</span> : null}
         {sandbox.repoUrl ? (
           <span className="max-w-72 truncate">
@@ -485,9 +475,7 @@ function SandboxDetails({
           </span>
         ) : null}
         {sandbox.snapshotId ? (
-          <span className="max-w-52 truncate">
-            {gt("Snapshot: {id}", { id: sandbox.snapshotId })}
-          </span>
+          <span className="max-w-52 truncate">{gt`Snapshot: ${{ id: sandbox.snapshotId }}`}</span>
         ) : null}
       </div>
       {isVercelRuntimeWarningActive(sandbox, nowMs) ? (
@@ -592,7 +580,7 @@ function SandboxRow({
             onClick={() => void onDestroy(sandbox)}
             icon={<Trash2Icon className="size-3 text-destructive" />}
             variant="ghost-muted"
-            ariaLabel={gt("Destroy {name}", { name: sandbox.name })}
+            ariaLabel={gt`Destroy ${{ name: sandbox.name }}`}
           >
             <span className="text-destructive">
               <T>Destroy</T>
@@ -816,7 +804,7 @@ function NewCloudSandboxDialog({
                 >
                   <SelectTrigger className="w-full" disabled={isSpawning}>
                     <SelectValue>
-                      {formatSandboxAgentHarness(agentHarness, messages) ?? gt("Select harness")}
+                      {formatSandboxAgentHarness(agentHarness, messages) ?? gt`Select harness`}
                     </SelectValue>
                   </SelectTrigger>
                   <SelectPopup alignItemWithTrigger={false}>
@@ -853,7 +841,7 @@ function NewCloudSandboxDialog({
                   value={snapshotId}
                   onChange={(event) => setSnapshotId(event.target.value)}
                   placeholder={
-                    selectedAvailability.defaultSnapshotId ?? gt("Saved snapshot ID (optional)")
+                    selectedAvailability.defaultSnapshotId ?? gt`Saved snapshot ID (optional)`
                   }
                   disabled={isSpawning}
                 />
