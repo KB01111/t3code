@@ -250,9 +250,7 @@ export function buildSandboxSpawnInput(
       error:
         availability.reason ??
         resolve(
-          msg("{provider} is not configured on this server.", {
-            provider: resolve(SANDBOX_PROVIDER_META[draft.provider].label),
-          }),
+          msg`${{ provider: resolve(SANDBOX_PROVIDER_META[draft.provider].label) }} is not configured on this server.`,
         ),
     };
   }

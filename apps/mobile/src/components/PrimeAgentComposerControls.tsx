@@ -75,16 +75,14 @@ export function PrimeAgentComposerControls(props: {
           />
           <View className="flex-1 gap-0.5">
             <Text className="text-xs font-t3-medium text-warning-foreground">
-              {gt("Prime Agent is running on your local host")}
+              {gt`Prime Agent is running on your local host`}
             </Text>
             <Text className="text-xs text-foreground-muted">
-              {gt(
-                "Executes IPython REPL and recursive rlm.spawn locally. Switch to a cloud sandbox or set RLM depth to 0 in thread settings.",
-              )}
+              {gt`Executes IPython REPL and recursive rlm.spawn locally. Switch to a cloud sandbox or set RLM depth to 0 in thread settings.`}
             </Text>
           </View>
           <Pressable
-            accessibilityLabel={gt("Dismiss local host warning")}
+            accessibilityLabel={gt`Dismiss local host warning`}
             accessibilityRole="button"
             className="p-1"
             onPress={() => setWarningDismissed(true)}
@@ -123,7 +121,7 @@ export function PrimeAgentComposerControls(props: {
         </Pressable>
         <View className="ml-auto rounded-md bg-subtle px-2 py-0.5">
           <Text className="text-[11px] text-foreground-muted">
-            {props.isCloudSandbox ? gt("Cloud sandbox") : gt("Local host")}
+            {props.isCloudSandbox ? gt`Cloud sandbox` : gt`Local host`}
           </Text>
         </View>
       </View>
@@ -131,13 +129,13 @@ export function PrimeAgentComposerControls(props: {
       {showBudget ? (
         <View className="gap-2 rounded-xl border border-border bg-surface p-2.5">
           <Text className="text-xs font-t3-medium text-foreground">
-            {gt("Autonomous budget caps")}
+            {gt`Autonomous budget caps`}
           </Text>
           <View className="flex-row gap-2">
             <View className="flex-1 gap-1">
-              <Text className="text-[11px] text-foreground-muted">{gt("Max turns")}</Text>
+              <Text className="text-[11px] text-foreground-muted">{gt`Max turns`}</Text>
               <TextInput
-                accessibilityLabel={gt("Autonomous max turns")}
+                accessibilityLabel={gt`Autonomous max turns`}
                 className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
                 keyboardType="number-pad"
                 value={maxTurns}
@@ -146,9 +144,9 @@ export function PrimeAgentComposerControls(props: {
               />
             </View>
             <View className="flex-1 gap-1">
-              <Text className="text-[11px] text-foreground-muted">{gt("Max tokens")}</Text>
+              <Text className="text-[11px] text-foreground-muted">{gt`Max tokens`}</Text>
               <TextInput
-                accessibilityLabel={gt("Autonomous max tokens")}
+                accessibilityLabel={gt`Autonomous max tokens`}
                 className="rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs text-foreground"
                 keyboardType="number-pad"
                 value={maxTokens}
@@ -163,7 +161,7 @@ export function PrimeAgentComposerControls(props: {
             onPress={() => apply("autonomous")}
           >
             <Text className="text-xs font-t3-medium text-background">
-              {gt("Insert /autonomous with budget")}
+              {gt`Insert /autonomous with budget`}
             </Text>
           </Pressable>
         </View>

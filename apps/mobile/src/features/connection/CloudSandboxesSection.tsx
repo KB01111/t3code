@@ -225,7 +225,7 @@ export function CloudSandboxesSection(props: {
       forgetPairingUrl(sandbox.id);
       setStatusMessage({
         tone: "success",
-        text: gt("{name} joined your KBCode environments.", { name: sandbox.name }),
+        text: gt`${{ name: sandbox.name }} joined your KBCode environments.`,
       });
       return true;
     }
@@ -236,7 +236,7 @@ export function CloudSandboxesSection(props: {
         tone: "error",
         text: formatMobileCommandError(
           squashAtomCommandFailure(result),
-          gt("Could not connect to the cloud sandbox yet."),
+          gt`Could not connect to the cloud sandbox yet.`,
         ),
       });
     }
@@ -254,7 +254,7 @@ export function CloudSandboxesSection(props: {
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      reportFailure(result, gt("Failed to wake cloud sandbox."));
+      reportFailure(result, gt`Failed to wake cloud sandbox.`);
       return;
     }
 
@@ -271,7 +271,7 @@ export function CloudSandboxesSection(props: {
 
     setStatusMessage({
       tone: "success",
-      text: gt("{name} is ready.", { name: resumed.name }),
+      text: gt`${{ name: resumed.name }} is ready.`,
     });
   };
 
@@ -286,13 +286,13 @@ export function CloudSandboxesSection(props: {
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      reportFailure(result, gt("Failed to capture sandbox snapshot."));
+      reportFailure(result, gt`Failed to capture sandbox snapshot.`);
       return;
     }
 
     setStatusMessage({
       tone: "success",
-      text: gt("Saved snapshot {snapshotId}.", { snapshotId: result.value.snapshotId }),
+      text: gt`Saved snapshot ${{ snapshotId: result.value.snapshotId }}.`,
     });
   };
 
@@ -307,25 +307,22 @@ export function CloudSandboxesSection(props: {
     setRowBusy(sandbox.id, null);
 
     if (result._tag === "Failure") {
-      reportFailure(result, gt("Failed to put sandbox to sleep."));
+      reportFailure(result, gt`Failed to put sandbox to sleep.`);
       return;
     }
 
     setStatusMessage({
       tone: "success",
-      text: gt("{name} has been paused to preserve free-tier credits.", { name: sandbox.name }),
+      text: gt`${{ name: sandbox.name }} has been paused to preserve free-tier credits.`,
     });
   };
 
   const handleDestroy = (sandbox: CloudSandboxRecord) => {
     if (!canDestroy) return;
     Dialog.confirm({
-      title: gt("Destroy cloud sandbox?"),
-      message: gt(
-        "Destroy {name}? Unsaved files outside a saved snapshot will be permanently deleted.",
-        { name: sandbox.name },
-      ),
-      confirmText: gt("Destroy"),
+      title: gt`Destroy cloud sandbox?`,
+      message: gt`Destroy ${{ name: sandbox.name }}? Unsaved files outside a saved snapshot will be permanently deleted.`,
+      confirmText: gt`Destroy`,
       destructive: true,
       onConfirm: () => {
         void (async () => {
@@ -338,14 +335,14 @@ export function CloudSandboxesSection(props: {
           setRowBusy(sandbox.id, null);
 
           if (result._tag === "Failure") {
-            reportFailure(result, gt("Failed to destroy cloud sandbox."));
+            reportFailure(result, gt`Failed to destroy cloud sandbox.`);
             return;
           }
 
           forgetPairingUrl(sandbox.id);
           setStatusMessage({
             tone: "success",
-            text: gt("{name} was permanently removed.", { name: sandbox.name }),
+            text: gt`${{ name: sandbox.name }} was permanently removed.`,
           });
         })();
       },
@@ -355,8 +352,8 @@ export function CloudSandboxesSection(props: {
   const sortedSandboxes = sortCloudSandboxes(state.sandboxes);
   const sectionTitle =
     props.environmentLabel === null
-      ? gt("Cloud Sandboxes")
-      : gt("Cloud Sandboxes · {environment}", { environment: props.environmentLabel });
+      ? gt`Cloud Sandboxes`
+      : gt`Cloud Sandboxes · ${{ environment: props.environmentLabel }}`;
 
   return (
     <View className="mt-5 gap-3">
@@ -374,7 +371,7 @@ export function CloudSandboxesSection(props: {
           canSpawn ? (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("New Cloud Sandbox")}
+              accessibilityLabel={gt`New Cloud Sandbox`}
               onPress={() => setSheetOpen(true)}
               className="flex-row items-center gap-1 rounded-full bg-primary/12 px-3 py-1 active:opacity-70"
             >
@@ -439,7 +436,7 @@ export function CloudSandboxesSection(props: {
             </View>
             {canSpawn ? (
               <Button
-                label={gt("New Cloud Sandbox")}
+                label={gt`New Cloud Sandbox`}
                 icon="plus"
                 tone="primary"
                 size="compact"
@@ -483,7 +480,7 @@ export function CloudSandboxesSection(props: {
                 ok: false as const,
                 error: formatMobileCommandError(
                   squashAtomCommandFailure(result),
-                  gt("Failed to launch cloud sandbox."),
+                  gt`Failed to launch cloud sandbox.`,
                 ),
               };
             }
@@ -496,7 +493,7 @@ export function CloudSandboxesSection(props: {
             } else {
               setStatusMessage({
                 tone: "success",
-                text: gt("{name} is ready.", { name: sandbox.name }),
+                text: gt`${{ name: sandbox.name }} is ready.`,
               });
             }
             return { ok: true as const };
@@ -572,7 +569,7 @@ function SandboxDetails({
           </View>
         ) : null}
         <Text className="text-xs text-foreground-muted">
-          {gt("{minutes}m idle timeout", { minutes: sandbox.idleTimeoutMinutes })}
+          {gt`${{ minutes: sandbox.idleTimeoutMinutes }}m idle timeout`}
         </Text>
         {harnessLabel ? (
           <Text className="text-xs text-foreground-muted">{harnessLabel}</Text>
@@ -588,7 +585,7 @@ function SandboxDetails({
 
       {sandbox.snapshotId ? (
         <Text className="text-xs text-foreground-muted" numberOfLines={1}>
-          {gt("Snapshot: {id}", { id: sandbox.snapshotId })}
+          {gt`Snapshot: ${{ id: sandbox.snapshotId }}`}
         </Text>
       ) : null}
 
@@ -632,7 +629,7 @@ function SandboxRowActions({
     <View className="flex-row flex-wrap items-center gap-2">
       {pairingUrl && !isConnected ? (
         <SandboxActionChip
-          label={busyAction === "connect" ? gt("Connecting…") : gt("Connect")}
+          label={busyAction === "connect" ? gt`Connecting…` : gt`Connect`}
           icon="link"
           tone="primary"
           disabled={busyAction !== null}
@@ -641,7 +638,7 @@ function SandboxRowActions({
       ) : null}
       {permissions.canResume && actions.canWake ? (
         <SandboxActionChip
-          label={busyAction === "wake" ? gt("Waking…") : gt("Wake")}
+          label={busyAction === "wake" ? gt`Waking…` : gt`Wake`}
           icon="play"
           disabled={busyAction !== null}
           onPress={() => void onWake(sandbox)}
@@ -649,7 +646,7 @@ function SandboxRowActions({
       ) : null}
       {permissions.canSnapshot && actions.canSnapshot ? (
         <SandboxActionChip
-          label={busyAction === "snapshot" ? gt("Snapshotting…") : gt("Snapshot")}
+          label={busyAction === "snapshot" ? gt`Snapshotting…` : gt`Snapshot`}
           icon="camera"
           disabled={busyAction !== null}
           onPress={() => void onSnapshot(sandbox)}
@@ -657,7 +654,7 @@ function SandboxRowActions({
       ) : null}
       {permissions.canStop && actions.canSleep ? (
         <SandboxActionChip
-          label={busyAction === "sleep" ? gt("Sleeping…") : gt("Sleep")}
+          label={busyAction === "sleep" ? gt`Sleeping…` : gt`Sleep`}
           icon="moon"
           disabled={busyAction !== null}
           onPress={() => void onSleep(sandbox)}
@@ -665,7 +662,7 @@ function SandboxRowActions({
       ) : null}
       {permissions.canDestroy && actions.canDestroy ? (
         <SandboxActionChip
-          label={busyAction === "destroy" ? gt("Destroying…") : gt("Destroy")}
+          label={busyAction === "destroy" ? gt`Destroying…` : gt`Destroy`}
           icon="trash"
           tone="danger"
           disabled={busyAction !== null}
@@ -746,7 +743,7 @@ function NewCloudSandboxSheet(props: {
   };
 
   return (
-    <Sheet title={gt("New Cloud Sandbox")} onClose={props.onClose} dismissDisabled={isSpawning}>
+    <Sheet title={gt`New Cloud Sandbox`} onClose={props.onClose} dismissDisabled={isSpawning}>
       <ScrollView
         nestedScrollEnabled
         keyboardShouldPersistTaps="handled"
@@ -831,7 +828,7 @@ function NewCloudSandboxSheet(props: {
         <View className="gap-3">
           <View className="gap-1.5">
             <Text className="text-sm font-t3-medium text-foreground">
-              {gt("Repository URL (optional)")}
+              {gt`Repository URL (optional)`}
             </Text>
             <AppTextInput
               value={repoUrl}
@@ -845,9 +842,7 @@ function NewCloudSandboxSheet(props: {
           </View>
 
           <View className="gap-1.5">
-            <Text className="text-sm font-t3-medium text-foreground">
-              {gt("Branch (optional)")}
-            </Text>
+            <Text className="text-sm font-t3-medium text-foreground">{gt`Branch (optional)`}</Text>
             <AppTextInput
               value={branch}
               onChangeText={setBranch}
@@ -861,7 +856,7 @@ function NewCloudSandboxSheet(props: {
 
           <View className="gap-1.5">
             <Text className="text-sm font-t3-medium text-foreground">
-              {gt("Sandbox name (optional)")}
+              {gt`Sandbox name (optional)`}
             </Text>
             <AppTextInput
               value={name}
@@ -909,13 +904,13 @@ function NewCloudSandboxSheet(props: {
 
           <View className="gap-1.5">
             <Text className="text-sm font-t3-medium text-foreground">
-              {gt("Snapshot / base image (optional)")}
+              {gt`Snapshot / base image (optional)`}
             </Text>
             <AppTextInput
               value={snapshotId}
               onChangeText={setSnapshotId}
               placeholder={
-                selectedAvailability.defaultSnapshotId ?? gt("Saved snapshot ID (optional)")
+                selectedAvailability.defaultSnapshotId ?? gt`Saved snapshot ID (optional)`
               }
               autoCapitalize="none"
               autoCorrect={false}
@@ -940,7 +935,7 @@ function NewCloudSandboxSheet(props: {
         </View>
 
         <Button
-          label={isSpawning ? gt("Launching…") : gt("Launch Cloud Sandbox")}
+          label={isSpawning ? gt`Launching…` : gt`Launch Cloud Sandbox`}
           tone="primary"
           fullWidth
           loading={isSpawning}
