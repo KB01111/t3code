@@ -18,3 +18,5 @@ node integrations/helios-agent-cloud.mjs --ref upstream/main --check
 ```
 
 The check assembles the candidate in a temporary Git index and reports any conflicts before you merge upstream. For a passing candidate, assemble with `--ref upstream/main --output ../kbcode-candidate` and test the affected surfaces before promoting it. If the check reports conflicts, update the integration in Helios Agent Cloud and advance the shim's pin after testing the new combination. Pass `--cloud ../helios-agent-cloud` to test a local integration checkout before publishing the pin.
+
+Land upstream sync pull requests with a merge commit so the fork retains upstream ancestry for the next sync.

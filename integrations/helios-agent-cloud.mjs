@@ -6,7 +6,7 @@ import * as NodeURL from "node:url";
 import * as NodeUtil from "node:util";
 
 const cloudUrl = "https://github.com/KB01111/helios-agent-cloud.git";
-const cloudCommit = "f93e63b9244eaf8b1271849aa020dc518a3c0fc9";
+const cloudCommit = "73e3cac659c6865694ac309eafa78600c5a85626";
 const repo = NodeURL.fileURLToPath(new URL("../", import.meta.url));
 
 function run(command, args) {
