@@ -16,6 +16,7 @@ import {
   type RunId,
   hostPressureRanking,
 } from "@t3tools/contracts";
+import { formatBytes } from "@t3tools/shared/formatBytes";
 import { AsyncResult } from "effect/reactivity";
 import { useGT } from "gt-react-native";
 import { useState } from "react";
@@ -24,7 +25,6 @@ import { Pressable, ScrollView, View, useWindowDimensions } from "react-native";
 import { AppText } from "../../components/ui/AppText";
 import * as Dialog from "../../components/ui/Dialog";
 import { Toast } from "../../components/ui/Toast";
-import { formatBytes } from "../../lib/formatBytes";
 import { useNowMinuteMs } from "../../lib/clock";
 import { useQuietThreadShell, useServerConfigs } from "../../state/entities";
 import { orchestrationEnvironment } from "../../state/orchestration";
@@ -198,7 +198,7 @@ function machinesTitle(gt: GT, strained: ReadonlyArray<Strained>): string {
   if (groups.size > 1) return gt`${{ count }} machines need attention`;
   switch ([...groups][0]!) {
     case "memory":
-      return gt`Memory is slowing agents on ${{ count }} machines`;
+      return gt`${{ count }} machines are low on memory`;
     case "disk":
       return gt`${{ count }} machines are almost out of disk space`;
     default:
@@ -209,9 +209,7 @@ function machinesTitle(gt: GT, strained: ReadonlyArray<Strained>): string {
 function kindTitle(gt: GT, kind: HostPressureKind, name: string | null): string {
   switch (kind) {
     case "memory":
-      return name === null
-        ? gt`Memory is slowing agents down`
-        : gt`Memory is slowing agents on ${{ name }}`;
+      return name === null ? gt`Low on memory` : gt`${{ name }} is low on memory`;
     case "disk":
       return name === null
         ? gt`Almost out of disk space`
@@ -230,7 +228,7 @@ function kindExplanation(gt: GT, kind: HostPressureKind, pressure: HostPressure 
     case "disk":
       return pressure === null || pressure.diskFreeBytes === null
         ? gt`Agents fail once the disk is full. Remove worktrees you no longer need.`
-        : gt`${{ free: formatBytes(pressure.diskFreeBytes) }} left where KBCode keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.`;
+        : gt`${{ free: formatBytes(pressure.diskFreeBytes) }} left where T3 Code keeps its data and worktrees. Agents fail once it is full. Remove worktrees you no longer need.`;
     case "cpu":
       return gt`Work waits for a free CPU most of the time, so agents and builds run slowly.`;
     case "io":

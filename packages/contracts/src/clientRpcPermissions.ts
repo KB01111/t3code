@@ -22,6 +22,9 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.providerAuthRemoveMethod]: AuthProvidersManageScope,
   // An MCP sign-in stores a credential for the agent, as an account sign-in does.
   [WS_METHODS.providerMcpSignInStart]: AuthProvidersManageScope,
+  [WS_METHODS.mcpGatewaySignInStart]: AuthProvidersManageScope,
+  [WS_METHODS.mcpGatewaySignInComplete]: AuthProvidersManageScope,
+  [WS_METHODS.mcpGatewaySignOut]: AuthProvidersManageScope,
   [WS_METHODS.providerMcpSignInComplete]: AuthProvidersManageScope,
   [WS_METHODS.previewClose]: AuthPreviewOperateScope,
   // Stopping a server signals its processes, as closing a terminal does.
@@ -29,11 +32,6 @@ export const CLIENT_GUARDED_RPC_SCOPES = {
   [WS_METHODS.serverRunStorageCleanup]: AuthSettingsWriteScope,
   // Restarts the server, as an update does.
   [WS_METHODS.serverReclaimDatabaseSpace]: AuthEnvironmentMaintainScope,
-  [WS_METHODS.sandboxesSpawn]: AuthEnvironmentMaintainScope,
-  [WS_METHODS.sandboxesResume]: AuthEnvironmentMaintainScope,
-  [WS_METHODS.sandboxesSnapshot]: AuthEnvironmentMaintainScope,
-  [WS_METHODS.sandboxesStop]: AuthEnvironmentMaintainScope,
-  [WS_METHODS.sandboxesDestroy]: AuthEnvironmentMaintainScope,
   [WS_METHODS.serverCheckOtlpEndpoint]: AuthSettingsWriteScope,
   [WS_METHODS.serverCheckSecretSource]: AuthSettingsWriteScope,
   // Listing models spends the stored API key, so only those who can choose a model may.

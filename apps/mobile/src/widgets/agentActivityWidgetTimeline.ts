@@ -1,4 +1,3 @@
-import { BRAND_APP_NAME } from "@t3tools/shared/brand";
 import type { RelayAgentActivityAggregateState } from "@t3tools/contracts/relay";
 import { msg, plural, part } from "gt-react-native";
 
@@ -93,7 +92,7 @@ export function agentActivityWidgetTimeline(
   if (source.kind !== "snapshot" || !source.aggregate) {
     const props: AgentActivityProps = {
       text: agentActivityText(0, resolve),
-      title: BRAND_APP_NAME,
+      title: "T3 Code",
       subtitle:
         source.kind === "signed-out"
           ? resolve(msg`Sign in to ${{ product: "T3 Connect" }} to see agents`)

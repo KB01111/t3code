@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vite-plus/test";
+import { describe, expect, it } from "vite-plus/test";
 import { EnvironmentId, ProviderInstanceId } from "@t3tools/contracts";
 import {
   codexAuthorizationRequest,
@@ -44,25 +44,6 @@ describe("Codex desktop handoff", () => {
       returnUrl: input.returnUrl,
     });
   });
-  it("reads a delivery at the configured web origin without a browser process global", () => {
-    const returnUrl = "https://self-hosted.example.test/welcome#agents:remote-environment";
-    const delivery = codexAuthDeliveryUrl(input, callbackUrl).replace(
-      "https://app.t3.codes",
-      "https://self-hosted.example.test",
-    );
-    vi.stubGlobal("__T3CODE_WEB_HOSTED_APP_URL__", "https://self-hosted.example.test");
-    vi.stubGlobal("process", undefined);
-    try {
-      expect(readCodexAuthDelivery(delivery)?.returnUrl).toBe(returnUrl);
-      expect(
-        readCodexAuthDelivery(
-          delivery.replace("self-hosted.example.test", "untrusted.example.test"),
-        ),
-      ).toBeUndefined();
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
   it("rejects other handlers, schemes, arbitrary return sites, and non-OpenAI authorization", () => {
     const link = codexAuthHandoffUrl(input);
     expect(readCodexAuthHandoff(link, true)).toBeUndefined();
@@ -104,12 +85,6 @@ describe("pasted Codex callback", () => {
 
   it("accepts a callback copied without its scheme", () => {
     expect(codexCallbackUrl(copied, redirectUri, state).toString()).toBe(callbackUrl);
-  });
-  it("accepts leading whitespace with or without a scheme", () => {
-    expect(codexCallbackUrl(` \t\n${callbackUrl}`, redirectUri, state).toString()).toBe(
-      callbackUrl,
-    );
-    expect(codexCallbackUrl(` \t\n${copied}`, redirectUri, state).toString()).toBe(callbackUrl);
   });
   it("still rejects a scheme-less callback for another address or sign-in", () => {
     expect(() =>

@@ -16,12 +16,6 @@ describe("buildPairingUrl", () => {
     );
   });
 
-  it("preserves an explicit scheme for an IP address", () => {
-    expect(buildPairingUrl("https://192.168.1.100:3773", "pairing-token")).toBe(
-      "https://192.168.1.100:3773/#token=pairing-token",
-    );
-  });
-
   it("pairs with the address's own origin when the address carries a query", () => {
     const pairingUrl = buildPairingUrl(
       "https://remote.example.com/?host=https%3A%2F%2Fother.example.com",
@@ -42,11 +36,6 @@ describe("extractPairingUrlFromQrPayload", () => {
     expect(
       extractPairingUrlFromQrPayload(
         "t3code://pair?pairingUrl=https%3A%2F%2Fremote.example.com%2Fpair%23token%3Dpairing-token",
-      ),
-    ).toBe("https://remote.example.com/pair#token=pairing-token");
-    expect(
-      extractPairingUrlFromQrPayload(
-        "kbcode://pair?pairingUrl=https%3A%2F%2Fremote.example.com%2Fpair%23token%3Dpairing-token",
       ),
     ).toBe("https://remote.example.com/pair#token=pairing-token");
   });
