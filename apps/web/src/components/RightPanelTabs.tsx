@@ -207,7 +207,7 @@ function shouldOpenDefaultBrowserProfileFromMenuClick(pointerType: string | unde
 }
 
 const SURFACE_DISABLED_REASONS = {
-  browser: msg("Browser previews are only available in the KBCode desktop app."),
+  browser: msg("Browser previews are only available in the T3 Code desktop app."),
   terminal: msg("Terminal surfaces are only available from a project thread."),
   files: msg("Files are only available when a project is open."),
   diff: msg("Diff is only available for server threads in Git repositories."),
@@ -314,7 +314,7 @@ export function surfaceShortcutActionForKey<
 }
 
 /** Skip contenteditable=false islands to find their editable host, matching the composer typing guard. */
-export function surfaceShortcutTargetsTypingContext(
+function surfaceShortcutTargetsTypingContext(
   target: { closest(selectors: string): unknown } | null,
 ): boolean {
   return (
@@ -797,7 +797,7 @@ function SideChatTabIcon(props: { environmentId: EnvironmentId | null; threadId:
   );
 }
 
-export function resolvePullRequestTabLink(
+function resolvePullRequestTabLink(
   threads: readonly Pick<EnvironmentThreadShell, "environmentId" | "pullRequests">[],
   environmentId: EnvironmentId | null,
   host: string | null,

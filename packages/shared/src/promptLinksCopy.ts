@@ -9,35 +9,39 @@ import {
   PROMPT_LINK_MAX_PROMPT_LENGTH,
   type PromptLinkError,
   type PromptLinkResult,
+  type PromptLinkSourceControl,
 } from "./promptLinks.ts";
 
 function promptLinkErrorMessage(error: PromptLinkError, resolve: M): string {
   switch (error) {
     case "prompt-too-long":
       return resolve(
-        msg`This prompt is longer than ${{ maxLength: PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US") }} characters, so KBCode did not open it.`,
+        msg`This prompt is longer than ${{ maxLength: PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US") }} characters, so T3 Code did not open it.`,
       );
     case "prompt-only-hidden":
       return resolve(
         msg(
-          "This prompt had only hidden characters, so it may be malicious. KBCode did not open it.",
+          "This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.",
         ),
       );
     case "unreadable-pull-request":
-      return resolve(msg("This link names a pull request KBCode cannot read."));
+      return resolve(msg("This link names a pull request T3 Code cannot read."));
     case "missing-prompt":
       return resolve(msg("This link has no prompt."));
     case "unreadable-repository":
-      return resolve(msg("This link names a repository KBCode cannot read."));
+      return resolve(msg("This link names a repository T3 Code cannot read."));
   }
 }
 
 /** @public */
 export function parseNewThreadLink(
   search: string,
+  sourceControl: PromptLinkSourceControl,
   resolve: M = mFallback,
 ): PromptLinkResult<NewThreadLink> {
-  return parseNewThreadLinkWith(search, (error) => promptLinkErrorMessage(error, resolve));
+  return parseNewThreadLinkWith(search, sourceControl, (error) =>
+    promptLinkErrorMessage(error, resolve),
+  );
 }
 
 /** @public */

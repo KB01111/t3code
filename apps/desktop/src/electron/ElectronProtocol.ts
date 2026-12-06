@@ -10,24 +10,14 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 
-import {
-  BRAND_DESKTOP_PROTOCOLS,
-  BRAND_URL_SCHEME,
-  BRAND_URL_SCHEME_DEV,
-} from "@t3tools/shared/brand";
 import * as Electron from "electron";
 
 export const DESKTOP_HOST = "app";
-const DESKTOP_PRODUCTION_SCHEME = BRAND_URL_SCHEME;
-const DESKTOP_DEVELOPMENT_SCHEME = BRAND_URL_SCHEME_DEV;
+const DESKTOP_PRODUCTION_SCHEME = "t3code";
+const DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
 
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;
-}
-
-export function isSupportedDesktopDeepLink(arg: string): boolean {
-  const lowered = arg.toLowerCase();
-  return BRAND_DESKTOP_PROTOCOLS.some((protocol) => lowered.startsWith(protocol));
 }
 
 export function getDesktopOrigin(isDevelopment: boolean): string {
@@ -233,18 +223,22 @@ const serveDesktopAsset = Effect.fn("desktop.protocol.serveAsset")(function* (
   if (assetPath !== root && !assetPath.startsWith(root + path.sep)) {
     return new Response(null, { status: 404 });
   }
-  const stat = yield* fileSystem.stat(assetPath).pipe(Effect.orElseSucceed(() => null));
+  // Only app routes fall back to index.html; bundled chunks can skip stat and rely on readFile.
+  const mayFallbackToIndex =
+    path.extname(assetPath) === "" || request.headers.get("accept")?.includes("text/html") === true;
   let filePath = assetPath;
-  if (stat?.type !== "File") {
-    const wantsHtml = request.headers.get("accept")?.includes("text/html") ?? false;
-    if (path.extname(assetPath) !== "" && !wantsHtml) {
-      return new Response(null, { status: 404 });
-    }
-    filePath = path.join(root, "index.html");
+  if (mayFallbackToIndex) {
+    const stat = yield* fileSystem.stat(assetPath).pipe(Effect.orElseSucceed(() => null));
+    if (stat?.type !== "File") filePath = path.join(root, "index.html");
   }
   const contents = yield* fileSystem.readFile(filePath).pipe(Effect.orElseSucceed(() => null));
   if (contents === null) return new Response(null, { status: 404 });
-  return new Response(request.method === "HEAD" ? null : new Uint8Array(contents), {
+  // Slice the exact view instead of copying, without exposing the rest of a pooled Buffer slab.
+  const body =
+    contents.buffer instanceof ArrayBuffer
+      ? new Uint8Array(contents.buffer, contents.byteOffset, contents.byteLength)
+      : new Uint8Array(contents);
+  return new Response(request.method === "HEAD" ? null : body, {
     headers: {
       "content-type": Option.getOrElse(Mime.getType(filePath), () => "application/octet-stream"),
     },
@@ -268,10 +262,9 @@ export const make = Effect.gen(function* () {
           try: () => {
             Electron.protocol.handle(input.scheme, async (request) => {
               if ("assetDirectory" in input) {
-                return withContentSecurityPolicy(
-                  await runPromise(serveDesktopAsset(request, input.assetDirectory)),
-                  contentSecurityPolicy,
-                );
+                const response = await runPromise(serveDesktopAsset(request, input.assetDirectory));
+                response.headers.set("Content-Security-Policy", contentSecurityPolicy);
+                return response;
               }
               return runPromise(
                 proxyRequest(request, input.targetOrigin, contentSecurityPolicy).pipe(
