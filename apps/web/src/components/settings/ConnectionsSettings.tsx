@@ -3,7 +3,7 @@ import { m as resolveMessage } from "~/i18n/messages";
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { SessionPermissions } from "./SessionPermissions";
 import { useSearch } from "@tanstack/react-router";
-import { ChevronRightIcon, CloudIcon, EllipsisIcon } from "lucide-react";
+import { ChevronRightIcon, EllipsisIcon } from "lucide-react";
 import { useAtom, useAtomValue } from "@effect/atom-react";
 import { type ReactNode, useState } from "react";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
@@ -153,8 +153,6 @@ import {
   SavedBackendListRow,
 } from "./SavedEnvironmentRows";
 import { AddEnvironmentDialog } from "./AddEnvironmentDialog";
-import { CloudSandboxesSection } from "./CloudSandboxesSection";
-import { sandboxEnvironment } from "~/state/sandboxes";
 import {
   type ConnectDeviceRevokeRequest,
   RevokeConnectDeviceDialog,
@@ -340,27 +338,6 @@ function ConnectionsSettingsContent({
     ...(primaryEnvironment ? [primaryEnvironment] : []),
     ...savedEnvironments.filter((environment) => environment.entry.enabled),
   ].filter((environment) => environment.connection.phase !== "unsupported");
-  const sandboxCapableEnvironments = environments.filter(
-    (environment) =>
-      environment.connection.phase === "connected" &&
-      environment.serverConfig?.environment.capabilities.sandboxes === true,
-  );
-  const primarySandboxHost =
-    sandboxCapableEnvironments.find(
-      (environment) => environment.environmentId === primaryEnvironmentId,
-    ) ??
-    sandboxCapableEnvironments[0] ??
-    null;
-  const canSpawnPrimarySandbox = useAtomValue(
-    sandboxEnvironment.spawn.permissionAtom(primarySandboxHost?.environmentId ?? null),
-  );
-  const [quickSandboxLaunchEnvironmentId, setQuickSandboxLaunchEnvironmentId] =
-    useState<EnvironmentId | null>(null);
-  const connectedEnvironmentIds = new Set(
-    environments
-      .filter((environment) => environment.connection.phase === "connected")
-      .map((environment) => environment.environmentId),
-  );
   const [desktopServerExposureMutationError, setDesktopServerExposureMutationError] = useState<
     string | null
   >(null);
@@ -1149,7 +1126,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
         {desktopWslState.enabled ? (
           <SettingsRow
             title={gt`WSL only`}
-            description={gt`Run only the WSL backend. KBCode restarts when this changes.`}
+            description={gt`Run only the WSL backend. T3 Code restarts when this changes.`}
             className="bg-muted/20 pl-7 sm:pl-8"
             control={
               <Switch
@@ -1547,8 +1524,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </AlertDialogTitle>
                 <AlertDialogDescription>
                   {pendingDesktopServerExposureMode === "network-accessible"
-                    ? gt`Let your other devices connect to KBCode over the network. Pair devices to give them access. KBCode will restart.`
-                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. KBCode will restart.`}
+                    ? gt`Let your other devices connect to T3 Code over the network. Pair devices to give them access. T3 Code will restart.`
+                    : gt`Devices connected over your local network will disconnect. Existing tunnels, such as T3 Connect or Tailscale HTTPS, keep working. T3 Code will restart.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1606,15 +1583,15 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 <AlertDialogDescription>
                   {pendingWslChange?.kind === "disable"
                     ? pendingWslChange.wasWslOnly
-                      ? gt`KBCode will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
-                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in KBCode until you re-enable WSL.`
+                      ? gt`T3 Code will restart on the Windows backend. Threads and projects opened against WSL stay safe inside the distro and become available again when you re-enable WSL.`
+                      : gt`The WSL backend will stop. Threads and projects opened against WSL stay safe inside the distro, but they'll be unavailable in T3 Code until you re-enable WSL.`
                     : pendingWslChange?.kind === "distro"
-                      ? gt`KBCode will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
+                      ? gt`T3 Code will restart the WSL backend on the new distro. Sessions still running on the current distro will be interrupted.`
                       : pendingWslChange?.kind === "enable"
                         ? gt`Run the WSL backend alongside the Windows one, or stop the Windows backend and use only WSL? You can change this later from Settings.`
                         : pendingWslChange?.nextValue
-                          ? gt`KBCode will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
-                          : gt`KBCode will restart and bring the Windows backend back up alongside WSL.`}
+                          ? gt`T3 Code will restart and start only the WSL backend. Your Windows-side projects won't be accessible until you turn this off again.`
+                          : gt`T3 Code will restart and bring the Windows backend back up alongside WSL.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1702,7 +1679,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <T>Disable Tailscale HTTPS?</T>
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  <T>KBCode will restart the local backend without Tailscale Serve.</T>
+                  <T>T3 Code will restart the local backend without Tailscale Serve.</T>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1743,7 +1720,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    KBCode will restart the local backend with Tailscale Serve enabled and ask
+                    T3 Code will restart the local backend with Tailscale Serve enabled and ask
                     Tailscale to proxy HTTPS traffic to this backend.
                   </T>
                 </DialogDescription>
@@ -1859,17 +1836,6 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             {savedServerUpdateTargets.length > 0 ? (
               <ServerUpdatesAction targets={savedServerUpdateTargets} variant="ghost-muted" />
             ) : null}
-            {primarySandboxHost && canSpawnPrimarySandbox ? (
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setQuickSandboxLaunchEnvironmentId(primarySandboxHost.environmentId)}
-              >
-                <CloudIcon className="size-3.5" />
-                <T>New Cloud Sandbox</T>
-              </Button>
-            ) : null}
             {/* Actions on several machines at once, such as linking several, go here. */}
             <AddEnvironmentDialog
               key={`${addPrefill?.environmentId ?? "any"}:${addBackendHost}`}
@@ -1931,22 +1897,6 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
           </>
         )}
       </SettingsSection>
-      {sandboxCapableEnvironments.map((environment) => (
-        <CloudSandboxesSection
-          key={environment.environmentId}
-          environmentId={environment.environmentId}
-          environmentLabel={sandboxCapableEnvironments.length > 1 ? environment.label : null}
-          connectedEnvironmentIds={connectedEnvironmentIds}
-          externalLaunchOpen={
-            quickSandboxLaunchEnvironmentId === environment.environmentId ? true : undefined
-          }
-          onExternalLaunchOpenChange={(open) => {
-            if (!open && quickSandboxLaunchEnvironmentId === environment.environmentId) {
-              setQuickSandboxLaunchEnvironmentId(null);
-            }
-          }}
-        />
-      ))}
       {hasCloudPublicConfig() ? (
         <RemoveT3ConnectEnvironmentDialog
           environmentLabel={pendingT3ConnectRemoval?.label ?? null}

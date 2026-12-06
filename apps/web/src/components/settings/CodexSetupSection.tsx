@@ -641,11 +641,11 @@ function ManagedCodexSetup({
             ? installation?.installedVersion
               ? installation?.source === "local"
                 ? gt`Using your installed Codex · v${{ version: installation.installedVersion }}.`
-                : gt`Managed by KBCode · v${{ version: installation.installedVersion }}.`
+                : gt`Managed by T3 Code · v${{ version: installation.installedVersion }}.`
               : installation?.source === "local"
                 ? gt`Using your installed Codex.`
-                : gt`Managed by KBCode.`
-            : (installation?.message ?? gt`KBCode downloads and manages Codex for you.`);
+                : gt`Managed by T3 Code.`
+            : (installation?.message ?? gt`T3 Code downloads and manages Codex for you.`);
   const accountDescription = finishingSignIn ? (
     gt`Finishing sign-in...`
   ) : installActive ? (
@@ -678,10 +678,7 @@ function ManagedCodexSetup({
   );
 
   const handoffUrl =
-    needsManualCallback &&
-    url &&
-    auth?.flowId &&
-    providerAuthReturnUrl(returnUrl.toString(), returnUrl.origin)
+    needsManualCallback && url && auth?.flowId && providerAuthReturnUrl(returnUrl.toString())
       ? codexAuthHandoffUrl(
           {
             authorizationUrl: url,
@@ -728,7 +725,7 @@ function ManagedCodexSetup({
     !handoff && auth?.phase === "waiting" && url ? (
       <div className="flex w-full flex-col gap-3 text-xs leading-relaxed text-muted-foreground">
         <p>
-          <T>If sign-in doesn't return to KBCode, paste the URL from the final localhost page.</T>
+          <T>If sign-in doesn't return to T3 Code, paste the URL from the final localhost page.</T>
         </p>
         <form
           className="flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -1138,7 +1135,7 @@ export function CodexManagedRuntimeFields({
     <>
       <SettingsRow
         title={gt`Binary path`}
-        description={gt`Selected by KBCode.`}
+        description={gt`Selected by T3 Code.`}
         control={
           <div className="w-full sm:w-80">
             <Input

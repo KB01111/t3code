@@ -112,7 +112,7 @@ export interface AcpSessionRuntimeOptions {
   readonly spawn: AcpSpawnInput;
   readonly cwd: string;
   readonly resumeSessionId?: string;
-  readonly resumeMethod?: "load" | "resume" | "cli-flag";
+  readonly resumeMethod?: "load" | "resume";
   readonly sessionLoadTimeout?: Duration.Input;
   readonly sessionLoadReplayIdleGap?: Duration.Input;
   // Treat replay going quiet as loaded, for agents whose session/load may never reply.
@@ -2492,19 +2492,6 @@ export const make = Effect.fn("AcpSessionRuntime.make")(function* (
             resumePayload,
             withStartupTimeout("session/resume", acp.agent.resumeSession(resumePayload)),
           );
-        } else if (options.resumeMethod === "cli-flag") {
-          const createPayload = {
-            cwd: options.cwd,
-            mcpServers: sessionMcpServers(initializeResult),
-            ...additionalDirectories,
-          } satisfies EffectAcpSchema.NewSessionRequest;
-          const created = yield* runLoggedRequest(
-            "session/new",
-            createPayload,
-            withStartupTimeout("session/new", acp.agent.createSession(createPayload)),
-          );
-          sessionId = created.sessionId || sessionId;
-          sessionSetupResult = created;
         } else {
           return yield* new EffectAcpErrors.AcpRequestError({
             code: -32601,

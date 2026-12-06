@@ -63,7 +63,7 @@ import { useDelayedStatus } from "../../lib/useDelayedStatus";
 import { useStableCallback } from "../../lib/useStableCallback";
 import { connectionRetryLabel } from "./floating-working-status";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
-import { useResolvedThreadEnvironmentId, useThreadShell } from "../../state/entities";
+import { useThreadShell } from "../../state/entities";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../native/native-glass";
 import { connectionTone } from "../connection/connectionTone";
 import { runtimeConnectionErrorText } from "../connection/environmentStatusText";
@@ -429,7 +429,7 @@ function LiveThreadRouteController(props: ThreadRouteScreenProps) {
   const params = props.route.params ?? {};
   const environmentIdRaw = firstRouteParam(params.environmentId);
   const threadIdRaw = firstRouteParam(params.threadId);
-  const environmentId = useResolvedThreadEnvironmentId(environmentIdRaw, threadIdRaw);
+  const environmentId = environmentIdRaw ? EnvironmentId.make(environmentIdRaw) : null;
   const routeEnvironment = connectedEnvironments.find(
     (environment) => environment.environmentId === environmentId,
   );
@@ -731,10 +731,10 @@ function ThreadRouteContent(
   };
   const params = props.route.params ?? {};
   const environmentIdRaw = firstRouteParam(params.environmentId);
+  const environmentId = environmentIdRaw ? EnvironmentId.make(environmentIdRaw) : null;
   const threadId = firstRouteParam(params.threadId);
-  const environmentId = useResolvedThreadEnvironmentId(environmentIdRaw, threadId);
   const routeThreadIdentity =
-    environmentId !== null && threadId !== null ? `${environmentId}:${threadId}` : null;
+    environmentIdRaw !== null && threadId !== null ? `${environmentIdRaw}:${threadId}` : null;
   // The chosen mode survives thread switches; "route" only applies while the route
   // supplies an inspector, which is also the default whenever it does.
   const [chosenInspectorMode, setChosenInspectorMode] = useState<ThreadInspectorMode | null>(null);
@@ -1061,7 +1061,7 @@ function ThreadRouteContent(
     });
   };
   const threadGitControlProps = {
-    environmentId: environmentId ?? "",
+    environmentId: environmentIdRaw ?? "",
     threadId: threadId ?? "",
     onOpenFilesInspector: selectedThreadCwd !== null ? handleOpenFilesInspector : undefined,
     onOpenGitInspector: handleOpenGitInspector,

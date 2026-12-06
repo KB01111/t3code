@@ -14,9 +14,7 @@ import {
   runtimeModeDenial,
 } from "./runtimeModeConfig";
 import { isLocalEnvironmentDisabled } from "../../localEnvironment";
-import { isCloudSandboxEnvironment as isCloudSandboxDescriptor } from "@t3tools/client-runtime/provider-clients";
-import { useEnvironment, usePrimaryEnvironmentId } from "../../state/environments";
-import { buildPrimeAgentHostWarningBanner } from "./PrimeAgentComposerControls";
+import { usePrimaryEnvironmentId } from "../../state/environments";
 import { useRightPanelStore } from "~/rightPanelStore";
 import {
   importPastedComposerText,
@@ -2824,11 +2822,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     : composerControlsCollapsed
       ? 0
       : expandedControlsIconOnlyBlockCount;
-  const activeEnvironment = useEnvironment(environmentId);
-  const isCloudSandboxEnvironment = isCloudSandboxDescriptor(
-    activeEnvironment?.serverConfig?.environment,
-  );
-  const [primeAgentHostWarningDismissed, setPrimeAgentHostWarningDismissed] = useState(false);
   const composerControls = (
     <RuntimeModeLimitsTargetContext value={runtimeModeLimitsFor}>
       <ComposerControlsBar
@@ -2877,7 +2870,6 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         onModelPickerOpenChange={setIsComposerModelPickerOpen}
         modelPickerIconClassName={composerProviderState.modelPickerIconClassName}
         getModelDisabledReason={getModelDisabledReason}
-        isCloudSandbox={isCloudSandboxEnvironment}
       />
     </RuntimeModeLimitsTargetContext>
   );
@@ -2937,21 +2929,12 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
         },
       ]
     : [];
-  const primeAgentHostWarningBanner = buildPrimeAgentHostWarningBanner({
-    provider: selectedProvider,
-    isCloudSandbox: isCloudSandboxEnvironment,
-    dismissed: primeAgentHostWarningDismissed,
-    onDismiss: () => setPrimeAgentHostWarningDismissed(true),
-    resolve: m,
-  });
-  const baseBannerItems: readonly ComposerBannerStackItem[] = primeAgentHostWarningBanner
-    ? [...props.bannerItems, primeAgentHostWarningBanner, ...replyBannerItems]
-    : [...props.bannerItems, ...replyBannerItems];
   const bannerItems: readonly ComposerBannerStackItem[] =
     runtimeModeCeilingDenial === undefined || activePendingProgress
-      ? baseBannerItems
+      ? [...props.bannerItems, ...replyBannerItems]
       : [
-          ...baseBannerItems,
+          ...props.bannerItems,
+          ...replyBannerItems,
           {
             id: "managed-runtime-mode",
             variant: "warning",

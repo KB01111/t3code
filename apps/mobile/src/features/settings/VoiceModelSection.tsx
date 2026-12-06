@@ -1,4 +1,3 @@
-import { BRAND_APP_NAME } from "@t3tools/shared/brand";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { T, useGT, useLocale, Var } from "gt-react-native";
 import { useAtomRefresh, useAtomValue } from "@effect/atom-react";
@@ -330,7 +329,7 @@ export function LocalModelChoice(props: {
             ? gt`Local model · ${{ size: formatBytes(active.size) }}`
             : voice.canManage
               ? gt`No model installed · Choose one to download`
-              : gt`No model installed · Add one using ${{ product: BRAND_APP_NAME }} on ${{ environment: props.label }}`
+              : gt`No model installed · Add one using ${{ product: "T3 Code" }} on ${{ environment: props.label }}`
       }
       selected={props.selected}
       onPress={() => {

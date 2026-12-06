@@ -10,24 +10,14 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 
-import {
-  BRAND_DESKTOP_PROTOCOLS,
-  BRAND_URL_SCHEME,
-  BRAND_URL_SCHEME_DEV,
-} from "@t3tools/shared/brand";
 import * as Electron from "electron";
 
 export const DESKTOP_HOST = "app";
-const DESKTOP_PRODUCTION_SCHEME = BRAND_URL_SCHEME;
-const DESKTOP_DEVELOPMENT_SCHEME = BRAND_URL_SCHEME_DEV;
+const DESKTOP_PRODUCTION_SCHEME = "t3code";
+const DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
 
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;
-}
-
-export function isSupportedDesktopDeepLink(arg: string): boolean {
-  const lowered = arg.toLowerCase();
-  return BRAND_DESKTOP_PROTOCOLS.some((protocol) => lowered.startsWith(protocol));
 }
 
 export function getDesktopOrigin(isDevelopment: boolean): string {

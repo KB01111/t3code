@@ -21,7 +21,7 @@ import {
 import * as Option from "effect/Option";
 
 import { scopedThreadKey } from "../lib/scopedEntities";
-import { useProject, useQuietThreadShell, useResolvedThreadEnvironmentId } from "./entities";
+import { useProject, useQuietThreadShell } from "./entities";
 import { useEnvironmentThread } from "./threads";
 import {
   resolvePendingThreadCreation,
@@ -116,9 +116,8 @@ function threadDetailToShell(
 function useResolvedThreadSelection(params: ThreadSelectionRouteParams | undefined) {
   const resolve = useMessages();
   const routeParams = params ?? {};
-  const routeEnvironmentIdRaw = firstRouteParam(routeParams.environmentId);
+  const routeEnvironmentId = firstRouteParam(routeParams.environmentId);
   const routeThreadId = firstRouteParam(routeParams.threadId);
-  const routeEnvironmentId = useResolvedThreadEnvironmentId(routeEnvironmentIdRaw, routeThreadId);
   // Retain the last complete thread ref while closing routes drop params.
   const [lastRouteThreadRef, setLastRouteThreadRef] = useState<ScopedThreadRef | null>(null);
   if (
@@ -128,7 +127,7 @@ function useResolvedThreadSelection(params: ThreadSelectionRouteParams | undefin
       lastRouteThreadRef.threadId !== routeThreadId)
   ) {
     setLastRouteThreadRef({
-      environmentId: routeEnvironmentId,
+      environmentId: EnvironmentId.make(routeEnvironmentId),
       threadId: ThreadId.make(routeThreadId),
     });
   }
@@ -138,7 +137,7 @@ function useResolvedThreadSelection(params: ThreadSelectionRouteParams | undefin
         lastRouteThreadRef.threadId === routeThreadId
         ? lastRouteThreadRef
         : {
-            environmentId: routeEnvironmentId,
+            environmentId: EnvironmentId.make(routeEnvironmentId),
             threadId: ThreadId.make(routeThreadId),
           }
       : lastRouteThreadRef;

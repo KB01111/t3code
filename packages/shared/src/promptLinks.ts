@@ -1,4 +1,3 @@
-import { BRAND_SUPPORTED_SCHEME_PATTERN, BRAND_URL_SCHEME } from "./brand.ts";
 import { DEFAULT_HOSTED_APP_URL } from "./connectAuth.ts";
 import { parseUrl } from "./url.ts";
 
@@ -115,15 +114,15 @@ export type PromptLinkError =
 function englishPromptLinkError(error: PromptLinkError): string {
   switch (error) {
     case "prompt-too-long":
-      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so KBCode did not open it.`;
+      return `This prompt is longer than ${PROMPT_LINK_MAX_PROMPT_LENGTH.toLocaleString("en-US")} characters, so T3 Code did not open it.`;
     case "prompt-only-hidden":
-      return "This prompt had only hidden characters, so it may be malicious. KBCode did not open it.";
+      return "This prompt had only hidden characters, so it may be malicious. T3 Code did not open it.";
     case "unreadable-pull-request":
-      return "This link names a pull request KBCode cannot read.";
+      return "This link names a pull request T3 Code cannot read.";
     case "missing-prompt":
       return "This link has no prompt.";
     case "unreadable-repository":
-      return "This link names a repository KBCode cannot read.";
+      return "This link names a repository T3 Code cannot read.";
   }
 }
 
@@ -209,9 +208,8 @@ export function buildNewThreadLink(input: {
   return url.toString();
 }
 
-const APP_SCHEME = BRAND_SUPPORTED_SCHEME_PATTERN;
+const APP_SCHEME = /^t3code(?:-[a-z]+)?:$/;
 const THREAD_PATH = /^\/([^/]+)\/([^/]+)\/?$/;
-const SINGLE_THREAD_PATH = /^\/([^/]+)\/?$/;
 
 export function promptLinkAppPath(
   value: string,
@@ -222,10 +220,6 @@ export function promptLinkAppPath(
   if (APP_SCHEME.test(url.protocol)) {
     if (url.host === "new" && (url.pathname === "" || url.pathname === "/")) {
       return `/new${url.search}`;
-    }
-    if (url.host === "thread") {
-      const singleThread = SINGLE_THREAD_PATH.exec(url.pathname);
-      return singleThread ? `/thread/${singleThread[1]}${url.search}` : null;
     }
     const thread = url.host === "threads" ? THREAD_PATH.exec(url.pathname) : null;
     return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
@@ -241,7 +235,7 @@ export function promptLinkAppPath(
   return thread ? `/${thread[1]}/${thread[2]}${url.search}` : null;
 }
 
-export function promptLinkDeepLink(appPath: string, scheme = BRAND_URL_SCHEME): string {
+export function promptLinkDeepLink(appPath: string, scheme = "t3code"): string {
   const url = new URL(appPath, "https://app.invalid");
   const host = url.pathname === "/new" ? "new" : `threads${url.pathname}`;
   return `${scheme}://${host}${url.search}`;

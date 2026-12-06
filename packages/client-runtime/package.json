@@ -331,10 +331,6 @@
       "types": "./src/state/device.ts",
       "default": "./src/state/device.ts"
     },
-    "./state/sandboxes": {
-      "types": "./src/state/sandboxes.ts",
-      "default": "./src/state/sandboxes.ts"
-    },
     "./state/deviceHubAccess": {
       "types": "./src/state/deviceHubAccess.ts",
       "default": "./src/state/deviceHubAccess.ts"
@@ -720,7 +716,6 @@
     "@t3tools/provider-muse": "workspace:*",
     "@t3tools/provider-opencode": "workspace:*",
     "@t3tools/provider-pi": "workspace:*",
-    "@t3tools/provider-prime-agent": "workspace:*",
     "@t3tools/secret-provider-definitions": "workspace:*",
     "@t3tools/shared": "workspace:*",
     "@t3tools/source-control-core": "workspace:*",
