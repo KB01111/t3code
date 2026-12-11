@@ -10,14 +10,32 @@ import * as Schedule from "effect/Schedule";
 import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 
+import { BRAND } from "@t3tools/brand";
 import * as Electron from "electron";
 
 export const DESKTOP_HOST = "app";
-const DESKTOP_PRODUCTION_SCHEME = "t3code";
-const DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
+const DESKTOP_PRODUCTION_SCHEME = BRAND.scheme;
+const DESKTOP_DEVELOPMENT_SCHEME = BRAND.devScheme;
+// Legacy schemes stay registered so existing pairing/auth links keep working.
+const LEGACY_DESKTOP_PRODUCTION_SCHEME = "t3code";
+const LEGACY_DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
 
 export function getDesktopScheme(isDevelopment: boolean): string {
   return isDevelopment ? DESKTOP_DEVELOPMENT_SCHEME : DESKTOP_PRODUCTION_SCHEME;
+}
+
+export function getLegacyDesktopScheme(isDevelopment: boolean): string {
+  return isDevelopment ? LEGACY_DESKTOP_DEVELOPMENT_SCHEME : LEGACY_DESKTOP_PRODUCTION_SCHEME;
+}
+
+export function getDesktopSchemes(isDevelopment: boolean): readonly string[] {
+  return [getDesktopScheme(isDevelopment), getLegacyDesktopScheme(isDevelopment)];
+}
+
+function legacyCounterpartScheme(scheme: string): string | null {
+  if (scheme === DESKTOP_PRODUCTION_SCHEME) return LEGACY_DESKTOP_PRODUCTION_SCHEME;
+  if (scheme === DESKTOP_DEVELOPMENT_SCHEME) return LEGACY_DESKTOP_DEVELOPMENT_SCHEME;
+  return null;
 }
 
 export function getDesktopOrigin(isDevelopment: boolean): string {
@@ -81,15 +99,18 @@ function makeDesktopContentSecurityPolicy(input: DesktopProtocolRegistrationInpu
   // User-configured environment origins are unknown here, so allow supported network schemes.
   // GLTFLoader fetches embedded textures through blob URLs.
   const connectSources = ["'self'", "blob:", "http:", "https:", "ws:", "wss:"];
+  const legacyScheme = legacyCounterpartScheme(input.scheme);
+  const schemeSources =
+    legacyScheme === null ? `${input.scheme}:` : `${input.scheme}: ${legacyScheme}:`;
 
   return [
     "default-src 'self'",
     `script-src ${scriptSources.join(" ")}`,
     `connect-src ${connectSources.join(" ")}`,
-    `img-src 'self' ${input.scheme}: blob: data: http: https:`,
-    `media-src 'self' ${input.scheme}: blob: http: https:`,
+    `img-src 'self' ${schemeSources} blob: data: http: https:`,
+    `media-src 'self' ${schemeSources} blob: http: https:`,
     "style-src 'self' 'unsafe-inline'",
-    `font-src 'self' ${input.scheme}: data:`,
+    `font-src 'self' ${schemeSources} data:`,
     "worker-src 'self' blob:",
     "frame-src 'self' blob: http: https:",
     "object-src 'self' blob: http: https:",
@@ -109,29 +130,27 @@ function withContentSecurityPolicy(response: Response, policy: string): Response
 
 // Must run synchronously before Electron emits ready.
 function registerDesktopSchemePrivilegesSync(): void {
+  const productionPrivileges = {
+    standard: true,
+    secure: true,
+    supportFetchAPI: true,
+    corsEnabled: true,
+    stream: true,
+    // Custom schemes must opt into V8 caching; dev URLs serve changing code.
+    codeCache: true,
+  };
+  const developmentPrivileges = {
+    standard: true,
+    secure: true,
+    supportFetchAPI: true,
+    corsEnabled: true,
+    stream: true,
+  };
   Electron.protocol.registerSchemesAsPrivileged([
-    {
-      scheme: DESKTOP_PRODUCTION_SCHEME,
-      privileges: {
-        standard: true,
-        secure: true,
-        supportFetchAPI: true,
-        corsEnabled: true,
-        stream: true,
-        // Custom schemes must opt into V8 caching; dev URLs serve changing code.
-        codeCache: true,
-      },
-    },
-    {
-      scheme: DESKTOP_DEVELOPMENT_SCHEME,
-      privileges: {
-        standard: true,
-        secure: true,
-        supportFetchAPI: true,
-        corsEnabled: true,
-        stream: true,
-      },
-    },
+    { scheme: DESKTOP_PRODUCTION_SCHEME, privileges: productionPrivileges },
+    { scheme: DESKTOP_DEVELOPMENT_SCHEME, privileges: developmentPrivileges },
+    { scheme: LEGACY_DESKTOP_PRODUCTION_SCHEME, privileges: productionPrivileges },
+    { scheme: LEGACY_DESKTOP_DEVELOPMENT_SCHEME, privileges: developmentPrivileges },
   ]);
 }
 
@@ -256,11 +275,14 @@ export const make = Effect.gen(function* () {
       if (yield* Ref.get(registered)) return;
 
       const contentSecurityPolicy = makeDesktopContentSecurityPolicy(input);
+      const legacyScheme = legacyCounterpartScheme(input.scheme);
+      const schemesToRegister =
+        legacyScheme === null ? [input.scheme] : [input.scheme, legacyScheme];
 
       yield* Effect.acquireRelease(
         Effect.try({
           try: () => {
-            Electron.protocol.handle(input.scheme, async (request) => {
+            const handler = async (request: Request) => {
               if ("assetDirectory" in input) {
                 const response = await runPromise(serveDesktopAsset(request, input.assetDirectory));
                 response.headers.set("Content-Security-Policy", contentSecurityPolicy);
@@ -273,13 +295,20 @@ export const make = Effect.gen(function* () {
                   }),
                 ),
               );
-            });
+            };
+            for (const scheme of schemesToRegister) {
+              Electron.protocol.handle(scheme, handler);
+            }
           },
           catch: (cause) => new ElectronProtocolRegistrationError({ scheme: input.scheme, cause }),
         }).pipe(Effect.andThen(Ref.set(registered, true))),
         () =>
           Effect.try({
-            try: () => Electron.protocol.unhandle(input.scheme),
+            try: () => {
+              for (const scheme of schemesToRegister) {
+                Electron.protocol.unhandle(scheme);
+              }
+            },
             catch: (cause) =>
               new ElectronProtocolUnregistrationError({
                 scheme: input.scheme,

@@ -1,3 +1,4 @@
+import { BRAND } from "@t3tools/brand";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import {
   buildEnvironmentCaptureCommand,
@@ -302,7 +303,19 @@ export const expandHomePath = Effect.fn(function* (input: string) {
 export const resolveBaseDir = Effect.fn(function* (raw: string | undefined) {
   const { join, resolve } = yield* Path.Path;
   if (!raw || raw.trim().length === 0) {
-    return join(yield* HostProcess.HomeDirectory, ".t3");
+    const env = yield* HostProcess.Environment;
+    const fromEnv = env[BRAND.homeEnvVar]?.trim() || env[BRAND.legacyHomeEnvVar]?.trim();
+    if (fromEnv) return resolve(yield* expandHomePath(fromEnv));
+    const home = yield* HostProcess.HomeDirectory;
+    const fs = yield* FileSystem.FileSystem;
+    const exists = (path: string) => fs.exists(path).pipe(Effect.orElseSucceed(() => false));
+    // Fall back to the legacy home only when it already exists, so an existing
+    // install keeps its data instead of silently starting empty under the new name.
+    if (yield* exists(join(home, BRAND.homeDirName))) return join(home, BRAND.homeDirName);
+    if (yield* exists(join(home, BRAND.legacyHomeDirName))) {
+      return join(home, BRAND.legacyHomeDirName);
+    }
+    return join(home, BRAND.homeDirName);
   }
   return resolve(yield* expandHomePath(raw.trim()));
 });
