@@ -8,3 +8,8 @@ packages/source-control-github/schema/** linguist-generated
 packages/issue-tracker-linear/schema/** linguist-generated
 apps/server/schema/** linguist-generated
 **/*.graphql.ts linguist-generated
+README.md merge=ours
+brand/** merge=ours
+packages/brand/** merge=ours
+scripts/check-brand-compliance.ts merge=ours
+docs/FORK_SYNC.md merge=ours
