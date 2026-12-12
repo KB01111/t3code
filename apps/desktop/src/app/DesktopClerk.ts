@@ -199,8 +199,14 @@ export const make = Effect.gen(function* () {
       };
       const resumeProviderAuth = (value: string | undefined) => {
         const destination = providerAuthReturnUrl(value);
-        const expectedOrigin = `${ElectronProtocol.getDesktopScheme(environment.isDevelopment)}://app`;
-        if (!destination?.startsWith(`${expectedOrigin}/`)) return false;
+        const expectedOrigins = ElectronProtocol.getDesktopSchemes(environment.isDevelopment).map(
+          (scheme) => `${scheme}://app`,
+        );
+        if (
+          destination === undefined ||
+          !expectedOrigins.some((expectedOrigin) => destination.startsWith(`${expectedOrigin}/`))
+        )
+          return false;
         void runPromise(
           Effect.gen(function* () {
             const mainWindow = yield* electronWindow.currentMainOrFirst;

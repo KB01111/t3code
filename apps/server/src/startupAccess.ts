@@ -43,13 +43,13 @@ export const isLoopbackHost = (host: string | undefined): boolean => {
 };
 
 /**
- * Container and VM networks (Docker, libvirt, VMware, VirtualBox, Hyper-V, and
- * macOS's `bridge100`+) have private addresses only this machine reaches. A
- * host bridge such as `br0` or Proxmox's `vmbr0` carries the LAN address, so
- * it stays listed.
+ * Container, VM and Kubernetes networks (Docker, libvirt, Hyper-V, macOS's
+ * `bridge100`+, kube-proxy's `kube-ipvs0`, Calico's `tunl0`, ...) have private
+ * addresses only this machine reaches. A host bridge such as `br0` or
+ * Proxmox's `vmbr0` carries the LAN address, so it stays listed.
  */
 const VIRTUAL_INTERFACE =
-  /^(docker|br-|veth|virbr|vmnet|vboxnet|vEthernet|podman|cni|flannel|cali|lxcbr|lxdbr|bridge[1-9]\d\d)/;
+  /^(docker|br-|veth|virbr|vmnet|vboxnet|vEthernet|podman|cni|flannel|cali|tunl|kube-ipvs|lxcbr|lxdbr|bridge[1-9]\d\d)/;
 
 // VirtualBox and VMware host-only adapters on Windows. Their names are mutable; Linux bridges can inherit these MACs.
 export const WINDOWS_HOST_ADAPTER_MAC = /^(0a:00:27|00:50:56:c0:00):/i;
@@ -251,7 +251,7 @@ export const renderTerminalQrCode = (value: string, margin = 2): string => {
 
 const formatHeadlessServeOutput = (accessInfo: HeadlessServeAccessInfo): string =>
   [
-    "T3 Code server is ready.",
+    "Helios Code server is ready.",
     `Connection string: ${accessInfo.connectionString}`,
     `Token: ${accessInfo.token}`,
     `Pairing URL: ${accessInfo.pairingUrl}`,
@@ -292,7 +292,7 @@ const issueHeadlessServeAccessInfo = Effect.fn("issueHeadlessServeAccessInfo")(f
 });
 
 /**
- * What `t3 serve` prints once it is ready. A terminal gets pairing details. The background
+ * What `helios-code serve` prints once it is ready. A terminal gets pairing details. The background
  * service's output is its log file, so it gets the address and the command that pairs a device.
  */
 export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (options: {
@@ -302,9 +302,9 @@ export const headlessServeOutput = Effect.fn("headlessServeOutput")(function* (o
     return formatHeadlessServeOutput(yield* issueHeadlessServeAccessInfo());
   }
   return [
-    "T3 Code server is ready.",
+    "Helios Code server is ready.",
     `Connection string: ${yield* resolveServeConnectionString}`,
-    "Run `t3 pair` on this machine to connect a device.",
+    "Run `helios-code pair` on this machine to connect a device.",
     "",
   ].join("\n");
 });
